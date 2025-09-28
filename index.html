@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Model Training: Intelligence Triage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .btn-urgent {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-urgent:hover {
+            box-shadow: 0 0 20px 5px rgba(239, 68, 68, 0.4);
+        }
+        .btn-routine {
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-routine:hover {
+            box-shadow: 0 0 20px 5px rgba(59, 130, 246, 0.4);
+        }
+        .fade-out {
+            animation: fadeOut 3s forwards;
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; display: none; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-lg bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8 border border-gray-700">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-100">The Analyst as the Teacher</h1>
+            <p class="text-gray-400 mt-2">You are the Subject Matter Expert. Train our AI model by submitting and labeling a fictional intelligence report.</p>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-gray-700 p-4 rounded-lg mb-6">
+            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">Example (Routine):</strong> "Local markets are closing early today."</p>
+            <p class="text-sm text-gray-300 mt-1"><strong class="font-semibold text-white">Example (Urgent):</strong> "Unidentified convoy moving north on Route 1."</p>
+        </div>
+
+        <!-- Input Form -->
+        <div class="space-y-4">
+            <label for="report" class="block text-sm font-medium text-gray-300">Fictional Intelligence Report (1-2 sentences)</label>
+            <textarea id="report" name="report" rows="3" class="w-full bg-gray-900 border border-gray-600 rounded-lg p-3 text-white placeholder-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"></textarea>
+            
+            <p class="block text-sm font-medium text-gray-300">Use your expert judgment to label the report:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button id="btn-urgent" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 btn-urgent disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>URGENT</span>
+                </button>
+                <button id="btn-routine" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center space-x-2 btn-routine disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    <span>ROUTINE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Status Message -->
+        <div id="status-message" class="mt-6 text-center h-6"></div>
+    </div>
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // --- PASTE YOUR FIREBASE CONFIGURATION OBJECT HERE ---
+
+
+	// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+	const firebaseConfig = {
+	  apiKey: "AIzaSyDcg06PzHnunsBy0PlOC8_iiy2ajsmOre4",
+	  authDomain: "liveaidemo-337bc.firebaseapp.com",
+	  projectId: "liveaidemo-337bc",
+	  storageBucket: "liveaidemo-337bc.firebasestorage.app",
+	  messagingSenderId: "1092890650317",
+	  appId: "1:1092890650317:web:d7f6f8921dca6449906b84",
+	  measurementId: "G-RHRT366JWE"
+	};
+        // ----------------------------------------------------
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Sign in user anonymously to satisfy security rules
+        signInAnonymously(auth).catch((error) => {
+            console.error("Anonymous sign-in failed:", error);
+            const statusMessage = document.getElementById('status-message');
+            statusMessage.textContent = 'Error: Could not connect to the database.';
+            statusMessage.className = 'text-red-500';
+        });
+
+        // DOM Elements
+        const reportTextarea = document.getElementById('report');
+        const urgentBtn = document.getElementById('btn-urgent');
+        const routineBtn = document.getElementById('btn-routine');
+        const statusMessage = document.getElementById('status-message');
+
+        const handleSubmit = async (label) => {
+            const report = reportTextarea.value.trim();
+
+            if (!report) {
+                statusMessage.textContent = 'Please write a report before labeling.';
+                statusMessage.className = 'text-yellow-400';
+                setTimeout(() => statusMessage.textContent = '', 3000);
+                return;
+            }
+
+            // Disable buttons to prevent multiple submissions
+            urgentBtn.disabled = true;
+            routineBtn.disabled = true;
+            statusMessage.textContent = 'Submitting...';
+            statusMessage.className = 'text-blue-400';
+
+            try {
+                // Add a new document with a generated id.
+                const docRef = await addDoc(collection(db, "reports"), {
+                    text: report,
+                    label: label,
+                    timestamp: serverTimestamp()
+                });
+                console.log("Document written with ID: ", docRef.id);
+                
+                statusMessage.textContent = 'Success! Your report has been submitted.';
+                statusMessage.className = 'text-green-400';
+                reportTextarea.value = '';
+
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                statusMessage.textContent = 'Error: Could not submit report.';
+                statusMessage.className = 'text-red-500';
+            } finally {
+                // Re-enable buttons and clear message after a delay
+                setTimeout(() => {
+                    statusMessage.textContent = '';
+                    statusMessage.className = 'fade-out';
+                    urgentBtn.disabled = false;
+                    routineBtn.disabled = false;
+                }, 3000);
+            }
+        };
+
+        urgentBtn.addEventListener('click', () => handleSubmit('URGENT'));
+        routineBtn.addEventListener('click', () => handleSubmit('ROUTINE'));
+    </script>
+</body>
+</html>
