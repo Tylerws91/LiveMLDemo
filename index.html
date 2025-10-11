@@ -96,7 +96,7 @@
         signInAnonymously(auth).catch((error) => {
             console.error("Anonymous sign-in failed:", error);
             const statusMessage = document.getElementById('status-message');
-            statusMessage.textContent = 'Error: Could not connect to the database.';
+            statusMessage.textContent = '';
             statusMessage.className = 'text-red-500';
         });
 
