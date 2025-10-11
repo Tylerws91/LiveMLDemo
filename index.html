@@ -66,91 +66,80 @@
         <div id="status-message" class="mt-6 text-center h-6"></div>
     </div>
 
-    <script type="module">
-        // Firebase Imports
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // --- PASTE YOUR FIREBASE CONFIGURATION OBJECT HERE ---
-
-
-	// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-	const firebaseConfig = {
-	  apiKey: "AIzaSyDcg06PzHnunsBy0PlOC8_iiy2ajsmOre4",
-	  authDomain: "liveaidemo-337bc.firebaseapp.com",
-	  projectId: "liveaidemo-337bc",
-	  storageBucket: "liveaidemo-337bc.firebasestorage.app",
-	  messagingSenderId: "1092890650317",
-	  appId: "1:1092890650317:web:d7f6f8921dca6449906b84",
-	  measurementId: "G-RHRT366JWE"
-	};
-        // ----------------------------------------------------
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        // Sign in user anonymously to satisfy security rules
-        signInAnonymously(auth).catch((error) => {
-            console.error("Anonymous sign-in failed:", error);
-            const statusMessage = document.getElementById('status-message');
-            statusMessage.textContent = '';
-            statusMessage.className = 'text-red-500';
-        });
-
-        // DOM Elements
-        const reportTextarea = document.getElementById('report');
-        const urgentBtn = document.getElementById('btn-urgent');
-        const routineBtn = document.getElementById('btn-routine');
-        const statusMessage = document.getElementById('status-message');
-
-        const handleSubmit = async (label) => {
-            const report = reportTextarea.value.trim();
-
-            if (!report) {
-                statusMessage.textContent = 'Please write a report before labeling.';
-                statusMessage.className = 'text-yellow-400';
-                setTimeout(() => statusMessage.textContent = '', 3000);
-                return;
-            }
-
-            // Disable buttons to prevent multiple submissions
-            urgentBtn.disabled = true;
-            routineBtn.disabled = true;
-            statusMessage.textContent = 'Submitting...';
-            statusMessage.className = 'text-blue-400';
-
-            try {
-                // Add a new document with a generated id.
-                const docRef = await addDoc(collection(db, "reports"), {
-                    text: report,
-                    label: label,
-                    timestamp: serverTimestamp()
-                });
-                console.log("Document written with ID: ", docRef.id);
-                
-                statusMessage.textContent = 'Success! Your report has been submitted.';
-                statusMessage.className = 'text-green-400';
-                reportTextarea.value = '';
-
-            } catch (e) {
-                console.error("Error adding document: ", e);
-                statusMessage.textContent = 'Error: Could not submit report.';
-                statusMessage.className = 'text-red-500';
-            } finally {
-                // Re-enable buttons and clear message after a delay
-                setTimeout(() => {
-                    statusMessage.textContent = '';
-                    statusMessage.className = 'fade-out';
-                    urgentBtn.disabled = false;
-                    routineBtn.disabled = false;
-                }, 3000);
-            }
-        };
-
-        urgentBtn.addEventListener('click', () => handleSubmit('URGENT'));
-        routineBtn.addEventListener('click', () => handleSubmit('ROUTINE'));
-    </script>
+	    <script type="module">
+	    // Firebase Imports
+	    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+	    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+	
+	    // --- PASTE YOUR FIREBASE CONFIGURATION OBJECT HERE ---
+	    const firebaseConfig = {
+	      apiKey: "AIzaSyDcg06PzHnunsBy0PlOC8_iiy2ajsmOre4",
+	      authDomain: "liveaidemo-337bc.firebaseapp.com",
+	      projectId: "liveaidemo-337bc",
+	      storageBucket: "liveaidemo-337bc.firebasestorage.app",
+	      messagingSenderId: "1092890650317",
+	      appId: "1:1092890650317:web:d7f6f8921dca6449906b84",
+	      measurementId: "G-RHRT366JWE"
+	    };
+	    // ----------------------------------------------------
+	
+	    // Initialize Firebase
+	    const app = initializeApp(firebaseConfig);
+	    const db = getFirestore(app);
+	    // ALL AUTHENTICATION CODE HAS BEEN REMOVED
+	
+	    // DOM Elements
+	    const reportTextarea = document.getElementById('report');
+	    const urgentBtn = document.getElementById('btn-urgent');
+	    const routineBtn = document.getElementById('btn-routine');
+	    const statusMessage = document.getElementById('status-message');
+	
+	    const handleSubmit = async (label) => {
+	        const report = reportTextarea.value.trim();
+	
+	        if (!report) {
+	            statusMessage.textContent = 'Please write a report before labeling.';
+	            statusMessage.className = 'text-yellow-400';
+	            setTimeout(() => statusMessage.textContent = '', 3000);
+	            return;
+	        }
+	
+	        // Disable buttons to prevent multiple submissions
+	        urgentBtn.disabled = true;
+	        routineBtn.disabled = true;
+	        statusMessage.textContent = 'Submitting...';
+	        statusMessage.className = 'text-blue-400';
+	
+	        try {
+	            // Add a new document with a generated id.
+	            const docRef = await addDoc(collection(db, "reports"), {
+	                text: report,
+	                label: label,
+	                timestamp: serverTimestamp()
+	            });
+	            console.log("Document written with ID: ", docRef.id);
+	            
+	            statusMessage.textContent = 'Success! Your report has been submitted.';
+	            statusMessage.className = 'text-green-400';
+	            reportTextarea.value = '';
+	
+	        } catch (e) {
+	            console.error("Error adding document: ", e);
+	            statusMessage.textContent = 'Error: Could not submit report.';
+	            statusMessage.className = 'text-red-500';
+	        } finally {
+	            // Re-enable buttons and clear message after a delay
+	            setTimeout(() => {
+	                statusMessage.textContent = '';
+	                statusMessage.className = 'fade-out';
+	                urgentBtn.disabled = false;
+	                routineBtn.disabled = false;
+	            }, 3000);
+	        }
+	    };
+	
+	    urgentBtn.addEventListener('click', () => handleSubmit('URGENT'));
+	    routineBtn.addEventListener('click', () => handleSubmit('ROUTINE'));
+	</script>
 </body>
 </html>
